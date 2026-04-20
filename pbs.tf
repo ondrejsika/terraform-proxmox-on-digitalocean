@@ -1,5 +1,5 @@
 resource "digitalocean_droplet" "pbs" {
-  image  = "debian-12-x64"
+  image  = "debian-13-x64"
   name   = "pbs"
   region = "nyc3"
   size   = "s-4vcpu-8gb"
@@ -15,9 +15,12 @@ resource "digitalocean_droplet" "pbs" {
   runcmd:
   - |
     curl -fsSL https://raw.githubusercontent.com/sikalabs/slu/master/install.sh | sudo sh
-    echo "deb [arch=amd64] http://download.proxmox.com/debian/pbs bookworm pbs-no-subscription" > /etc/apt/sources.list.d/pve-install-repo.list
-    wget https://enterprise.proxmox.com/debian/proxmox-release-bookworm.gpg -O /etc/apt/trusted.gpg.d/proxmox-release-bookworm.gpg
+    echo "deb [arch=amd64 signed-by=/usr/share/keyrings/proxmox-archive-keyring.gpg] http://download.proxmox.com/debian/pbs trixie pbs-no-subscription" > /etc/apt/sources.list.d/pve-install-repo.list
+    wget https://enterprise.proxmox.com/debian/proxmox-archive-keyring-trixie.gpg -O /usr/share/keyrings/proxmox-archive-keyring.gpg
     apt update
+    BOOT_DISK=$(lsblk -ndo pkname $(findmnt -n -o SOURCE /) 2>/dev/null || echo "sda")
+    echo "grub-pc grub-pc/install_devices multiselect /dev/$BOOT_DISK" | debconf-set-selections
+    echo 'grub-pc grub-pc/install_devices_empty boolean true' | debconf-set-selections
     DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::='--force-confdef' -o Dpkg::Options::='--force-confold' full-upgrade
     DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::='--force-confdef' -o Dpkg::Options::='--force-confold' install pve-kernel-6.2
     DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::='--force-confdef' -o Dpkg::Options::='--force-confold' install postfix open-iscsi

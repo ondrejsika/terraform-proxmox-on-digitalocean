@@ -23,7 +23,7 @@ resource "digitalocean_vpc" "vpc" {
 resource "digitalocean_droplet" "pve" {
   count = var.node_count
 
-  image    = "debian-12-x64"
+  image    = "debian-13-x64"
   name     = "pve${var.prefix}node${count.index}"
   region   = var.region
   size     = var.size
@@ -42,9 +42,12 @@ resource "digitalocean_droplet" "pve" {
     curl -fsSL https://raw.githubusercontent.com/sikalabs/slu/master/install.sh | sudo sh
     echo $(slu ip) pve${var.prefix}node${count.index} pve${var.prefix}node${count.index}.sikademo.com > /etc/hosts
     echo $(slu ip) pve${var.prefix}node${count.index} pve${var.prefix}node${count.index}.sikademo.com > /etc/cloud/templates/hosts.debian.tmpl
-    echo "deb [arch=amd64] http://download.proxmox.com/debian/pve bookworm pve-no-subscription" > /etc/apt/sources.list.d/pve-install-repo.list
-    wget https://enterprise.proxmox.com/debian/proxmox-release-bookworm.gpg -O /etc/apt/trusted.gpg.d/proxmox-release-bookworm.gpg
+    echo "deb [arch=amd64 signed-by=/usr/share/keyrings/proxmox-archive-keyring.gpg] http://download.proxmox.com/debian/pve trixie pve-no-subscription" > /etc/apt/sources.list.d/pve-install-repo.list
+    wget https://enterprise.proxmox.com/debian/proxmox-archive-keyring-trixie.gpg -O /usr/share/keyrings/proxmox-archive-keyring.gpg
     apt update
+    BOOT_DISK=$(lsblk -ndo pkname $(findmnt -n -o SOURCE /) 2>/dev/null || echo "sda")
+    echo "grub-pc grub-pc/install_devices multiselect /dev/$BOOT_DISK" | debconf-set-selections
+    echo 'grub-pc grub-pc/install_devices_empty boolean true' | debconf-set-selections
     DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::='--force-confdef' -o Dpkg::Options::='--force-confold' full-upgrade
     DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::='--force-confdef' -o Dpkg::Options::='--force-confold' install pve-kernel-6.2
     DEBIAN_FRONTEND=noninteractive apt-get -y -o Dpkg::Options::='--force-confdef' -o Dpkg::Options::='--force-confold' install postfix open-iscsi
