@@ -37,6 +37,11 @@ resource "digitalocean_droplet" "pve" {
   password: asdfasdf2020
   chpasswd:
     expire: false
+  power_state:
+    mode: reboot
+    delay: now
+    message: Rebooting after Proxmox VE install
+    timeout: 1800
   runcmd:
   - |
     curl -fsSL https://raw.githubusercontent.com/sikalabs/slu/master/install.sh | sudo sh
