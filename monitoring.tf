@@ -1,5 +1,5 @@
 resource "digitalocean_droplet" "monitoring" {
-  image  = "debian-12-x64"
+  image  = "debian-13-x64"
   name   = "monitoring"
   region = "nyc3"
   size   = "s-4vcpu-8gb"

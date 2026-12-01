@@ -1,5 +1,5 @@
 resource "digitalocean_droplet" "maildev" {
-  image  = "debian-12-x64"
+  image  = "debian-13-x64"
   name   = "maildev"
   region = "nyc3"
   size   = "s-1vcpu-1gb"
