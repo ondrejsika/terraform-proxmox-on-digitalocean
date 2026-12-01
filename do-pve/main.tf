@@ -65,6 +65,7 @@ resource "digitalocean_droplet" "pve" {
     mkdir /nfs
     echo '/nfs *(rw,no_root_squash)' > /etc/exports
     systemctl restart nfs-kernel-server
+    slr training proxmox generate-interfaces-file -o /etc/network/interfaces
   EOF
 }
 
