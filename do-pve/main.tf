@@ -68,10 +68,7 @@ resource "digitalocean_droplet" "pve" {
 
     # optional only for the training environment
     slu ib slr
-    # slr training proxmox generate-interfaces-file -o /etc/network/interfaces
-    HOME=/root GOPATH=/root/go slu s ins go
-    HOME=/root GOPATH=/root/go /usr/local/go/bin/go install github.com/sikalabs/slr@master
-    HOME=/root /root/go/bin/slr training proxmox generate-interfaces-file -o /etc/network/interfaces
+    slr training proxmox generate-interfaces-file -o /etc/network/interfaces
     chmod 644 /etc/network/interfaces
     HOME=/root slr training set-encryption-password --password asdfasdf2020
     echo asdfasdf2020 > /root/.SLR_TRAINING_ENCRYPTION_PASSWORD
