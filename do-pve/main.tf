@@ -65,7 +65,15 @@ resource "digitalocean_droplet" "pve" {
     mkdir /nfs
     echo '/nfs *(rw,no_root_squash)' > /etc/exports
     systemctl restart nfs-kernel-server
-    slr training proxmox generate-interfaces-file -o /etc/network/interfaces
+    slu ib slr
+    # slr training proxmox generate-interfaces-file -o /etc/network/interfaces
+    HOME=/root GOPATH=/root/go slu s ins go
+    HOME=/root GOPATH=/root/go /usr/local/go/bin/go install github.com/sikalabs/slr@master
+    HOME=/root /root/go/bin/slr training proxmox generate-interfaces-file -o /etc/network/interfaces
+    chmod 644 /etc/network/interfaces
+    HOME=/root slr training set-encryption-password --password asdfasdf2020
+    HOME=/root slr os lab-notification pve${var.prefix}node${count.index} setup done
+    echo done > /done
   EOF
 }
 
