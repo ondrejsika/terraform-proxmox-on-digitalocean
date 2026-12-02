@@ -65,6 +65,8 @@ resource "digitalocean_droplet" "pve" {
     mkdir /nfs
     echo '/nfs *(rw,no_root_squash)' > /etc/exports
     systemctl restart nfs-kernel-server
+
+    # optional only for the training environment
     slu ib slr
     # slr training proxmox generate-interfaces-file -o /etc/network/interfaces
     HOME=/root GOPATH=/root/go slu s ins go
@@ -72,6 +74,8 @@ resource "digitalocean_droplet" "pve" {
     HOME=/root /root/go/bin/slr training proxmox generate-interfaces-file -o /etc/network/interfaces
     chmod 644 /etc/network/interfaces
     HOME=/root slr training set-encryption-password --password asdfasdf2020
+    echo asdfasdf2020 > /root/.SLR_TRAINING_ENCRYPTION_PASSWORD
+    echo asdfasdf2020 > /.SLR_TRAINING_ENCRYPTION_PASSWORD
     HOME=/root slr os lab-notification pve${var.prefix}node${count.index} setup done
     echo done > /done
   EOF
